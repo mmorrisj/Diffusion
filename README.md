@@ -11,6 +11,7 @@ with models cached in Google Drive. All notebooks share one Drive layout:
 | `ComfyUI_Wan/*.json` | ComfyUI workflows (copies in [`workflows/`](workflows/)) |
 | `ComfyUI_LTX/models/…` | LTX-2 models (~41 GB, separate folder) |
 | `ComfyUI_Qwen/last_frames/` | last-frame PNGs for image editing / chaining |
+| `ComfyUI_Wan/training/<name>/` | LoRA training: `raw/` source videos + captions, generated `clips/` and `cache/`, checkpoints in `output/` |
 
 ## Notebooks
 
@@ -19,6 +20,7 @@ with models cached in Google Drive. All notebooks share one Drive layout:
 | [`wan22_i2v_comfyui_colab.ipynb`](wan22_i2v_comfyui_colab.ipynb) | A100 | Wan 2.2 image-to-video (high/low-noise pair, lightning LoRAs) |
 | [`wan22_s2v.ipynb`](wan22_s2v.ipynb) | A100 | Wan 2.2 **speech-to-video**: audio drives a talking video. Installs F5-TTS and Qwen3-TTS nodes so voices can be cloned/designed in-graph |
 | [`voice_explorer.ipynb`](voice_explorer.ipynb) | T4 | Voice work without ComfyUI: browse a labelled LibriTTS-R voice library, audition lines, clone (F5-TTS), design voices from prose / per-line emotion (Qwen3-TTS), non-verbal tags like `(gasps)` (Dia) |
+| [`wan22_lora_train.ipynb`](wan22_lora_train.ipynb) | A100 | Train Wan 2.2 I2V **action LoRAs** with musubi-tuner: builds 16 fps clips (whole, or cut into start/mid/end phases), caches, trains high- and/or low-noise LoRAs, copies checkpoints into `models/loras/<name>/` |
 | [`ltx2_s2v.ipynb`](ltx2_s2v.ipynb) | A100-80GB / H100 | LTX-2 audio-driven I2V ("custom voice"): one-shot clips as long as the line, 720×1280 @ 24 fps |
 
 Typical flow: pick/clone a voice and generate lines in `voice_explorer` (cheap), then render in
@@ -31,13 +33,14 @@ Typical flow: pick/clone a voice and generate lines in `voice_explorer` (cheap),
 
 ## Regenerating notebooks
 
-The three newer notebooks are generated from scripts in [`build/`](build/) so edits stay
+The newer notebooks are generated from scripts in [`build/`](build/) so edits stay
 consistent (shared launch cell, shared Drive layout):
 
 ```
 python build/build_s2v_nb.py   wan22_s2v.ipynb
 python build/build_voice_nb.py voice_explorer.ipynb
 python build/build_ltx2_nb.py  ltx2_s2v.ipynb
+python build/build_train_nb.py wan22_lora_train.ipynb
 ```
 
 All ComfyUI notebooks use the same launch cell: `TUNNEL="colab"` (same-origin Colab proxy, no
